@@ -68,7 +68,7 @@ final class ClusterSummarizer
             .'nommément un média précis dans le texte ; utilise des formulations génériques comme '
             .'« plusieurs médias rapportent que... ». Reste strictement factuel et neutre : aucune '
             .'opinion, aucune prise de position éditoriale, aucune spéculation au-delà de ce que '
-            .'rapportent les articles.';
+            .'rapportent les articles. Rédige le résumé entièrement en français.';
     }
 
     /** @param list<Article> $articles */
