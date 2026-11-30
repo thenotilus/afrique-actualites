@@ -3,6 +3,21 @@
 
 {% block title %}{{ 'app.site_name'|trans }}{% endblock %}
 
+{% block keyword_bar %}
+    {% if trendingKeywords|default([])|length > 0 %}
+        <div class="keyword-bar">
+            <div class="keyword-bar__inner">
+                <span class="keyword-bar__label">{{ 'home.trending_keywords'|trans }}</span>
+                <div class="keyword-bar__list">
+                    {% for keyword in trendingKeywords %}
+                        <a class="tag" href="{{ path('app_article_by_keyword', {label: keyword.label}) }}">{{ keyword.label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
+
 {% block public_body %}
     {% if featuredArticle %}
         <article class="hero-feature">
@@ -19,6 +34,28 @@
                 {{ m.keyword_tags(featuredArticle.keywords) }}
             </div>
         </article>
+    {% endif %}
+
+    {% if countryHighlights|default([])|length > 0 %}
+        <section class="section">
+            <div class="section-head">
+                <span class="section-title">{{ 'home.country_news'|trans }}</span>
+                <a class="see-all" href="{{ path('app_country_index') }}">{{ 'home.see_all_countries'|trans }} →</a>
+            </div>
+            <div class="country-highlight-grid">
+                {% for highlight in countryHighlights %}
+                    {% set country = highlight.country %}
+                    {% set article = highlight.article %}
+                    <a class="country-highlight" href="{{ path('app_country_show', {code: country.code}) }}">
+                        <span class="country-highlight__head">
+                            <span class="flag">{{ country.code|country_flag }}</span>
+                            <span class="name">{{ app.request.locale == 'en' ? country.nameEn : country.nameFr }}</span>
+                        </span>
+                        <span class="country-highlight__title">{{ article.title }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
     {% endif %}
 
     {% if latestSyntheses|default([])|length > 0 %}

@@ -56,6 +56,9 @@ home:
     latest_articles: "Derniers articles"
     last_week_syntheses: "La semaine dernière"
     see_all_syntheses: "Voir toutes les synthèses"
+    trending_keywords: "Mots-clés du moment"
+    country_news: "Actualité par pays"
+    see_all_countries: "Voir tous les pays"
 
 article_list_by_keyword:
     eyebrow: "Mot-clé"

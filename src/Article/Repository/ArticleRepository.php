@@ -387,6 +387,60 @@ class ArticleRepository extends ServiceEntityRepository
     }
 
     /**
+     * Pays actifs mis en avant sur l'accueil (mosaïque "actualité par pays", prompt de conception
+     * parcours 1.A), chacun accompagné de son article publié le plus récent dans la langue
+     * courante. Un pays actif sans article récent dans cette langue n'apparaît simplement pas —
+     * une mosaïque plus courte vaut mieux qu'une case vide. Deux passes : une requête agrégée
+     * détermine les $limit pays les plus récemment alimentés (évite une requête par pays actif,
+     * potentiellement plusieurs dizaines — voir `countries.yaml`), puis une requête par pays
+     * retenu (ce nombre-là borné et faible) va chercher son article représentatif.
+     *
+     * @return list<array{country: Country, article: Article}>
+     */
+    public function findCountryHighlights(Language $language, int $limit = 6): array
+    {
+        $countryIds = array_map(
+            static fn (array $row): int => (int) $row['countryId'],
+            $this->createQueryBuilder('a')
+                ->select('c.id AS countryId', 'MAX(a.publicationDate) AS maxDate')
+                ->join('a.countries', 'c')
+                ->andWhere('a.publish = true')
+                ->andWhere('a.language = :language')
+                ->andWhere('c.active = true')
+                ->setParameter('language', $language)
+                ->groupBy('c.id')
+                ->orderBy('maxDate', 'DESC')
+                ->setMaxResults($limit)
+                ->getQuery()
+                ->getArrayResult(),
+        );
+
+        if ([] === $countryIds) {
+            return [];
+        }
+
+        $countryRepository = $this->getEntityManager()->getRepository(Country::class);
+        $highlights = [];
+        foreach ($countryIds as $countryId) {
+            $country = $countryRepository->find($countryId);
+            if (null === $country) {
+                continue;
+            }
+
+            $article = $this->byCountry($this->publishedQueryBuilder($language), $country)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+
+            if (null !== $article) {
+                $highlights[] = ['country' => $country, 'article' => $article];
+            }
+        }
+
+        return $highlights;
+    }
+
+    /**
      * Articles "à lire aussi" (fiche article, prompt de conception parcours 1.C) : d'autres
      * articles publiés de la même langue partageant au moins un mot-clé validé, hors l'article
      * courant.

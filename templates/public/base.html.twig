@@ -397,6 +397,22 @@
         .country-grid a:hover { border-color: var(--green); background: var(--tag-bg); color: var(--ink); }
         .country-grid .flag { font-size: 19px; }
 
+        /* ══════════ Mosaïque "actualité par pays" (accueil) ══════════ */
+        .country-highlight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+        .country-highlight {
+            background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 16px; display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+        }
+        .country-highlight:hover { border-color: var(--green); color: var(--ink); }
+        .country-highlight__head { display: flex; align-items: center; gap: 8px; }
+        .country-highlight__head .flag { font-size: 20px; }
+        .country-highlight__head .name { font-family: var(--serif); font-weight: 600; font-size: 15px; }
+        .country-highlight__title {
+            font-size: 14px; line-height: 1.4;
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .country-highlight:hover .country-highlight__title { color: var(--ocre); }
+
         /* ══════════ Carrousel ══════════ */
         .carousel { position: relative; display: flex; align-items: center; gap: 10px; }
         .carousel__track {
@@ -405,6 +421,9 @@
         }
         .carousel__track::-webkit-scrollbar { display: none; }
         .carousel__item { flex: 0 0 300px; scroll-snap-align: start; }
+        /* Cartes de même hauteur dans le carrousel, quel que soit le contenu (chapô plus ou moins long). */
+        .carousel__item > .article-card { height: 100%; }
+        .carousel__item .article-card__body { flex: 1; }
         .carousel__nav {
             flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
             background: var(--card); color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer;

@@ -7,6 +7,7 @@ use App\Feed\Repository\FeedRepository;
 use App\Shared\Pagination\QueryPaginator;
 use App\Shared\ValueObject\Language;
 use App\Synthesis\Repository\SynthesisRepository;
+use App\Taxonomy\Enum\TaxonomyStatus;
 use App\Taxonomy\Repository\TaxonomyRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,7 +31,7 @@ class ArticleController extends AbstractController
     }
 
     #[Route('/', name: 'app_home')]
-    public function home(Request $request, SynthesisRepository $synthesisRepository): Response
+    public function home(Request $request, SynthesisRepository $synthesisRepository, TaxonomyRepository $taxonomyRepository): Response
     {
         $language = Language::from($request->getLocale());
         $queryBuilder = $this->articleRepository->publishedQueryBuilder($language);
@@ -40,6 +41,15 @@ class ArticleController extends AbstractController
             'featuredArticle' => $this->articleRepository->findLatestSponsored($language),
             'pagination' => $this->paginator->paginate($queryBuilder, $page, self::HOME_ARTICLES_PER_PAGE),
             'latestSyntheses' => $synthesisRepository->findLatestPublished($language),
+            'countryHighlights' => $this->articleRepository->findCountryHighlights($language),
+            // Bandeau "mots-clés du moment" (prompt de conception parcours 1.A) : mêmes mots-clés
+            // validés les plus récemment détectés que la liste de rebond de la recherche
+            // (`SearchController`), faute d'un vrai calcul de tendance (hors périmètre, cf. son docblock).
+            'trendingKeywords' => $taxonomyRepository->findBy(
+                ['status' => TaxonomyStatus::VALIDATED, 'language' => $language],
+                ['validatedAt' => 'DESC'],
+                10,
+            ),
         ]);
     }
 

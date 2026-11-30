@@ -56,6 +56,9 @@ home:
     latest_articles: "Latest articles"
     last_week_syntheses: "Last week"
     see_all_syntheses: "See all summaries"
+    trending_keywords: "Trending keywords"
+    country_news: "News by country"
+    see_all_countries: "See all countries"
 
 article_list_by_keyword:
     eyebrow: "Keyword"
