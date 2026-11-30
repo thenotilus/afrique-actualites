@@ -1,0 +1,80 @@
+{#
+    Carte interactive des pays actifs, Afrique sur fond de carte du monde (refonte accueil §7.3).
+    Attend `mapShapes` (App\Geography\AfricaMapShapes::all(), code ISO-2 => {svg, cx, cy}) et
+    `activeCountriesByCode` (code ISO-2 => App\Geography\Entity\Country, pays actifs uniquement).
+
+    Deux calques dans le même repère (viewBox) : un fond `<img>` statique et cacheable (le monde
+    entier, pays neutres), et un calque `<svg>` superposé qui ne porte que les 54 pays d'Afrique —
+    tracés et fond partagent la même source (voir AfricaMapShapes), donc s'alignent au pixel près
+    sans calibrage. Seuls les pays actifs sont colorés et cliquables ; les autres pays africains
+    restent visibles (silhouette du continent complète) mais inertes.
+
+    Chaque pays actif est un vrai `<a href>` (crawlable, navigable au clavier, dégrade sans JS),
+    avec un `aria-label` portant le nom du pays comme nom accessible (plutôt qu'un `<title>` SVG,
+    qui déclencherait une bulle native du navigateur en plus de l'infobulle personnalisée au survol
+    — voir `paintTooltips()`, `base.html.twig`). La carte n'a pas son propre bouton favori : elle se
+    contente de refléter (surbrillance) les favoris togglés depuis la grille /pays ou la page
+    /pays/{code} (voir `paintMapHighlights()`, `base.html.twig`).
+
+    Le bouton loupe (`data-world-map-expand`) déplace ce même nœud `.world-map` (jamais une copie,
+    pour ne pas dupliquer ~15 ko de tracés ni les instances de favoris/zoom) dans la `<dialog>`
+    `#world-map-dialog` pour un agrandissement en modale, puis le replace à sa position d'origine à
+    la fermeture — voir `base.html.twig`.
+
+    Fond de carte adapté de "Simple World Map" (Al MacDonald, édité par Fritz Lekschas),
+    https://github.com/flekschas/simple-world-map — CC BY-SA 3.0. Crédit visible plus bas
+    (attribution requise par la licence) ; l'adaptation (sous-ensemble Afrique + restylage) reste
+    sous la même licence.
+#}
+<div class="world-map" data-world-map>
+    <div class="world-map__canvas">
+        <div class="world-map__zoomable is-zoomed" data-world-map-canvas>
+        <img class="world-map__bg" src="{{ asset('assets/world-map.svg') }}" alt="" aria-hidden="true" width="784" height="459" loading="lazy">
+        <svg class="world-map__overlay" viewBox="30.767 241.591 784.077 458.627" aria-hidden="true">
+            {% for code, shape in mapShapes %}
+                {% set country = activeCountriesByCode[code]|default(null) %}
+                {% if country %}
+                    {% set countryName = app.request.locale == 'en' ? country.nameEn : country.nameFr %}
+                    <a href="{{ path('app_country_show', {code: code}) }}"
+                       class="world-map__shape is-active"
+                       data-country-shape
+                       data-country-code="{{ code }}"
+                       data-country-name="{{ countryName }}"
+                       aria-label="{{ countryName }}">
+                        {{ shape.svg|raw }}
+                    </a>
+                {% else %}
+                    <g class="world-map__shape">{{ shape.svg|raw }}</g>
+                {% endif %}
+            {% endfor %}
+        </svg>
+        </div>
+        <div class="world-map__tooltip" data-world-map-tooltip hidden></div>
+    </div>
+    <button type="button" class="world-map__zoom" data-world-map-zoom aria-label="{{ 'home.map_zoom'|trans }}" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="11" y1="8" x2="11" y2="14"></line>
+            <line x1="8" y1="11" x2="14" y2="11"></line>
+        </svg>
+    </button>
+    <button type="button" class="world-map__expand" data-world-map-expand aria-label="{{ 'home.map_expand'|trans }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+        </svg>
+    </button>
+    <p class="world-map__caption">{{ 'home.map_caption'|trans }}</p>
+    <p class="world-map__credit">
+        {{ 'home.map_credit_prefix'|trans }}
+        <a href="https://github.com/flekschas/simple-world-map" target="_blank" rel="noopener">Al MacDonald, Fritz Lekschas</a>,
+        <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+    </p>
+</div>
+
+<dialog class="world-map-dialog" data-world-map-dialog aria-label="{{ 'home.map_expand'|trans }}">
+    <button type="button" class="world-map-dialog__close" data-world-map-dialog-close aria-label="{{ 'action.close'|trans }}">✕</button>
+</dialog>

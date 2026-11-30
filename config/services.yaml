@@ -4,6 +4,10 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Cache HTTP plein-page des pages publiques anonymes (§6.1, §7.2 du document de design) : durée
+    # de vie du filet de sécurité, l'invalidation ciblée à la publication restant le mécanisme
+    # principal (voir `PublicationCacheInvalidator`).
+    page_cache.ttl: '%env(int:PUBLIC_PAGE_CACHE_TTL)%'
 
 services:
     # default configuration for services in *this* file

@@ -103,4 +103,17 @@ final class EntityGraphTest extends KernelTestCase
         $this->expectException(\LogicException::class);
         $userNews->addTaxonomy($taxonomy);
     }
+
+    /**
+     * Index composite derrière `ArticleRepository::publishedQueryBuilder()` (filtre + tri partagés
+     * par l'accueil, les pages pays/mot-clé/flux) — voir la migration associée.
+     */
+    public function testArticleHasPublishedListingIndex(): void
+    {
+        $table = $this->entityManager->getClassMetadata(Article::class)->table;
+
+        $indexes = array_map(static fn (array $index): array => $index['columns'], $table['indexes'] ?? []);
+
+        self::assertContains(['publish', 'language', 'publication_date'], $indexes);
+    }
 }

@@ -7,6 +7,7 @@ use App\Crawler\Message\CrawlArticleMetaMessage;
 use App\Feed\Entity\Feed;
 use App\Feed\FeedIngester;
 use App\Feed\FeedParser;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use App\Shared\ValueObject\Language;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -170,6 +171,7 @@ final class FeedIngesterTest extends KernelTestCase
             $this->entityManager,
             $messageBus,
             new NullLogger(),
+            self::getContainer()->get(PublicationCacheInvalidator::class),
             'AfriqueActualitesBot/1.0 (test)',
             5.0,
         );

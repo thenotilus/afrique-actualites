@@ -3,6 +3,7 @@
 namespace App\Geography\Repository;
 
 use App\Geography\Entity\Country;
+use App\Geography\Enum\Region;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -25,5 +26,18 @@ class CountryRepository extends ServiceEntityRepository
     public function findActive(): array
     {
         return $this->findBy(['active' => true], ['nameFr' => 'ASC']);
+    }
+
+    /**
+     * Pays actifs d'une région donnée (refonte accueil, carte + favoris §7.1) : sert à construire
+     * la liste des codes pays d'une synthèse de repli régional (`Synthesis::getCountry()` à
+     * `null`), pour que le tri "favoris d'abord" côté client sache promouvoir une carte régionale
+     * dès qu'un des pays favoris du visiteur appartient à cette région.
+     *
+     * @return list<Country>
+     */
+    public function findActiveByRegion(Region $region): array
+    {
+        return $this->findBy(['active' => true, 'region' => $region], ['nameFr' => 'ASC']);
     }
 }

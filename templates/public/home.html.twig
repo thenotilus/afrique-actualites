@@ -3,22 +3,29 @@
 
 {% block title %}{{ 'app.site_name'|trans }}{% endblock %}
 
-{% block keyword_bar %}
-    {% if trendingKeywords|default([])|length > 0 %}
-        <div class="keyword-bar">
-            <div class="keyword-bar__inner">
-                <span class="keyword-bar__label">{{ 'home.trending_keywords'|trans }}</span>
-                <div class="keyword-bar__list">
-                    {% for keyword in trendingKeywords %}
-                        <a class="tag" href="{{ path('app_article_by_keyword', {label: keyword.label}) }}">{{ keyword.label }}</a>
-                    {% endfor %}
-                </div>
+{% block public_body %}
+    <section class="section">
+        <div class="section-head">
+            <span class="section-title">{{ 'home.last_week_syntheses'|trans }}</span>
+            <a class="see-all" href="{{ path('app_synthesis_index') }}">{{ 'home.see_all_syntheses'|trans }} →</a>
+        </div>
+        <div class="country-synthesis-block">
+            <div class="country-synthesis-block__row">
+                {% if latestSyntheses|default([])|length > 0 %}
+                    <div class="carousel country-synthesis-block__carousel" data-carousel>
+                        <button type="button" class="carousel__nav carousel__nav--prev" data-carousel-prev aria-label="{{ 'pagination.previous'|trans }}">‹</button>
+                        <div class="carousel__track" data-carousel-track>
+                            {% for synthesis in latestSyntheses %}
+                                <div class="carousel__item">{{ m.synthesis_card(synthesis, regionCountryCodes) }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="carousel__nav carousel__nav--next" data-carousel-next aria-label="{{ 'pagination.next'|trans }}">›</button>
+                    </div>
+                {% endif %}
             </div>
         </div>
-    {% endif %}
-{% endblock %}
+    </section>
 
-{% block public_body %}
     {% if featuredArticle %}
         <article class="hero-feature">
             <a class="hero-feature__media" href="{{ path('app_article_show', {id: featuredArticle.id, slug: featuredArticle.title|slugify}) }}" aria-hidden="true" tabindex="-1">
@@ -36,51 +43,21 @@
         </article>
     {% endif %}
 
-    {% if countryHighlights|default([])|length > 0 %}
-        <section class="section">
-            <div class="section-head">
-                <span class="section-title">{{ 'home.country_news'|trans }}</span>
-                <a class="see-all" href="{{ path('app_country_index') }}">{{ 'home.see_all_countries'|trans }} →</a>
-            </div>
-            <div class="country-highlight-grid">
-                {% for highlight in countryHighlights %}
-                    {% set country = highlight.country %}
-                    {% set article = highlight.article %}
-                    <a class="country-highlight" href="{{ path('app_country_show', {code: country.code}) }}">
-                        <span class="country-highlight__head">
-                            <span class="flag">{{ country.code|country_flag }}</span>
-                            <span class="name">{{ app.request.locale == 'en' ? country.nameEn : country.nameFr }}</span>
-                        </span>
-                        <span class="country-highlight__title">{{ article.title }}</span>
-                    </a>
-                {% endfor %}
-            </div>
-        </section>
-    {% endif %}
-
-    {% if latestSyntheses|default([])|length > 0 %}
-        <section class="section">
-            <div class="section-head">
-                <span class="section-title">{{ 'home.last_week_syntheses'|trans }}</span>
-                <a class="see-all" href="{{ path('app_synthesis_index') }}">{{ 'home.see_all_syntheses'|trans }} →</a>
-            </div>
-            <div class="carousel" data-carousel>
-                <button type="button" class="carousel__nav carousel__nav--prev" data-carousel-prev aria-label="{{ 'pagination.previous'|trans }}">‹</button>
-                <div class="carousel__track" data-carousel-track>
-                    {% for synthesis in latestSyntheses %}
-                        <div class="carousel__item">{{ m.synthesis_card(synthesis) }}</div>
-                    {% endfor %}
-                </div>
-                <button type="button" class="carousel__nav carousel__nav--next" data-carousel-next aria-label="{{ 'pagination.next'|trans }}">›</button>
-            </div>
-        </section>
-    {% endif %}
-
     <section class="section">
         <div class="section-head">
-            <span class="section-title">{{ 'home.latest_articles'|trans }}</span>
+            <span class="section-title">{{ 'home.today_title'|trans }}</span>
         </div>
-        {% include 'public/_article_list.html.twig' %}
+        {% if todayArticles|length == 0 %}
+            <p class="empty-state">{{ 'article_list.empty'|trans }}</p>
+        {% else %}
+            <div class="card-grid cols-3">
+                {% include 'public/_country_map.html.twig' with {mapShapes: mapShapes, activeCountriesByCode: activeCountriesByCode} %}
+
+                {% for article in todayArticles %}
+                    {{ m.article_card(article) }}
+                {% endfor %}
+            </div>
+        {% endif %}
     </section>
 
     {% include 'public/_newsletter.html.twig' %}

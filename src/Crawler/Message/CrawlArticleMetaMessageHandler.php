@@ -7,6 +7,7 @@ use App\Article\Repository\ArticleRepository;
 use App\Crawler\CrawlerService;
 use App\Crawler\CrawlResult;
 use App\Crawler\Exception\CrawlRateLimitedException;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -47,6 +48,7 @@ final class CrawlArticleMetaMessageHandler implements BatchHandlerInterface
         private readonly EntityManagerInterface $entityManager,
         private readonly MessageBusInterface $messageBus,
         private readonly LoggerInterface $logger,
+        private readonly PublicationCacheInvalidator $cacheInvalidator,
         private readonly int $batchSize,
     ) {
     }
@@ -121,6 +123,7 @@ final class CrawlArticleMetaMessageHandler implements BatchHandlerInterface
         // et image, il est publié par défaut (décision produit, même règle qu'à l'ingestion).
         if ($article->isComplete()) {
             $article->setPublish(true);
+            $this->cacheInvalidator->invalidateArticle($article);
         }
     }
 

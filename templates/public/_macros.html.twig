@@ -42,9 +42,13 @@
     </article>
 {% endmacro %}
 
-{# Carte de synthèse hebdomadaire : pas de visuel, éditorial seul (titre, chapô, portée/semaine). #}
-{% macro synthesis_card(synthesis) %}
-    <article class="article-card synthesis-card">
+{# Carte de synthèse hebdomadaire : pas de visuel, éditorial seul (titre, chapô, portée/semaine).
+   `regionCountryCodes` ({region_value: list<string code>}) n'est utile qu'aux pages qui trient
+   ensuite ces cartes "favoris d'abord" en JS (accueil) ; les autres appelants passent {}. #}
+{% macro synthesis_card(synthesis, regionCountryCodes) %}
+    {% set regionCountryCodes = regionCountryCodes|default({}) %}
+    <article class="article-card synthesis-card"
+        {% if synthesis.country %}data-scope-country="{{ synthesis.country.code }}"{% else %}data-scope-region="{{ synthesis.region.value }}" data-region-countries="{{ regionCountryCodes[synthesis.region.value]|default([])|join(',') }}"{% endif %}>
         {% if synthesis.illustrationImage %}
             <a class="thumb" href="{{ path('app_synthesis_show', {scope: synthesis.urlScope, semaine: synthesis.weekStart|date('Y-m-d')}) }}" aria-hidden="true" tabindex="-1">
                 <img src="{{ synthesis.illustrationImage }}" alt="" loading="lazy">

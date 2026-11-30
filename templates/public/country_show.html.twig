@@ -26,6 +26,12 @@
                 <h1 class="page-hero__title">{{ countryName }}</h1>
                 <div class="page-hero__meta">{{ 'article_list.count'|trans({'%count%': pagination.totalItems}) }}</div>
             </div>
+            <button type="button"
+                    class="country-fav-toggle"
+                    data-favorite-toggle
+                    data-country-code="{{ country.code }}"
+                    aria-pressed="false"
+                    aria-label="{{ 'country_index.add_favorite'|trans({'%country%': countryName}) }}">★</button>
         </div>
     </div>
 
@@ -46,7 +52,7 @@
             </div>
             <div class="card-grid cols-3">
                 {% for synthesis in syntheses|slice(0, 6) %}
-                    {{ m.synthesis_card(synthesis) }}
+                    {{ m.synthesis_card(synthesis, {}) }}
                 {% endfor %}
             </div>
         </div>
@@ -65,10 +71,10 @@
                 <div>
                     <div class="archive__year">{{ year }}</div>
                     <div class="archive__grid">
-                        {% for m in months %}
-                            <a class="archive__month" href="{{ path('app_country_show', {code: country.code, view: 'archives', month: '%04d-%02d'|format(year, m.month)}) }}">
-                                <span>{{ month_names[m.month] }}</span>
-                                <span class="archive__count">{{ m.count }}</span>
+                        {% for entry in months %}
+                            <a class="archive__month" href="{{ path('app_country_show', {code: country.code, view: 'archives', month: '%04d-%02d'|format(year, entry.month)}) }}">
+                                <span>{{ month_names[entry.month] }}</span>
+                                <span class="archive__count">{{ entry.count }}</span>
                             </a>
                         {% endfor %}
                     </div>

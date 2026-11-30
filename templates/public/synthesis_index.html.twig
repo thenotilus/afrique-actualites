@@ -20,7 +20,7 @@
     {% else %}
         <div class="card-grid cols-3">
             {% for synthesis in pagination.items %}
-                {{ m.synthesis_card(synthesis) }}
+                {{ m.synthesis_card(synthesis, {}) }}
             {% endfor %}
         </div>
 

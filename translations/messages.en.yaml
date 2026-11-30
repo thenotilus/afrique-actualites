@@ -53,12 +53,16 @@ article_show:
     see_country: "View the country page"
 
 home:
-    latest_articles: "Latest articles"
+    today_eyebrow: "Today"
+    today_title: "Today's news, as it happens"
     last_week_syntheses: "Last week"
     see_all_syntheses: "See all summaries"
-    trending_keywords: "Trending keywords"
-    country_news: "News by country"
-    see_all_countries: "See all countries"
+    map_caption: "Click a country to see its news"
+    map_zoom: "Zoom in on Africa"
+    map_expand: "Expand the map"
+    map_credit_prefix: "Base map:"
+    favorites_title: "My favorite countries"
+    favorites_empty: "Star countries on the map to find them here."
 
 article_list_by_keyword:
     eyebrow: "Keyword"
@@ -70,6 +74,7 @@ country_index:
     title: "News by country"
     eyebrow: "News by country"
     empty: "No active country yet."
+    add_favorite: "Add %country% to favorites"
 
 country_show:
     filtered_by: "Filtered by keyword \"%keyword%\"."

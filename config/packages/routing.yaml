@@ -10,3 +10,8 @@ when@prod:
     framework:
         router:
             strict_requirements: null
+            # Nécessaire pour que les URLs générées en contexte CLI (invalidation ciblée du cache,
+            # voir PublicationCacheInvalidator, appelée depuis des commandes/workers) correspondent
+            # bien à ce que le kernel HttpCache a réellement mis en cache, plutôt que de retomber
+            # sur `localhost`. Doit rester aligné avec le hostname de `deploy.php` (host('production')).
+            default_uri: 'https://afrique-actualites.com'

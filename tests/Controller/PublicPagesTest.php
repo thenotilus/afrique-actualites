@@ -74,6 +74,37 @@ final class PublicPagesTest extends WebTestCase
         yield 'search no results' => ['fr', static fn () => '/fr/recherche?q=inexistant'];
     }
 
+    public function testHomePageLoadsTheFavoritesModule(): void
+    {
+        $client = $this->bootClientWithSchema();
+
+        $client->request('GET', '/fr/');
+
+        self::assertStringContainsString('AfriqueFavorites', $client->getResponse()->getContent());
+    }
+
+    public function testCountryIndexGridHasAFavoriteToggle(): void
+    {
+        $client = $this->bootClientWithSchema();
+        $this->seedSampleData();
+
+        $client->request('GET', '/fr/pays');
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('data-favorite-toggle', $client->getResponse()->getContent());
+    }
+
+    public function testCountryShowPageHasAFavoriteToggle(): void
+    {
+        $client = $this->bootClientWithSchema();
+        $this->seedSampleData();
+
+        $client->request('GET', '/fr/pays/'.$this->country->getCode());
+
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('data-favorite-toggle', $client->getResponse()->getContent());
+    }
+
     public function testSearchWithoutQueryDoesNotHitTheDatabase(): void
     {
         $client = $this->bootClientWithSchema();

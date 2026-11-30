@@ -53,12 +53,16 @@ article_show:
     see_country: "Voir la page pays"
 
 home:
-    latest_articles: "Derniers articles"
+    today_eyebrow: "Aujourd'hui"
+    today_title: "L'actualité du jour en continu"
     last_week_syntheses: "La semaine dernière"
     see_all_syntheses: "Voir toutes les synthèses"
-    trending_keywords: "Mots-clés du moment"
-    country_news: "Actualité par pays"
-    see_all_countries: "Voir tous les pays"
+    map_caption: "Cliquez sur un pays pour voir son actualité"
+    map_zoom: "Zoomer sur l'Afrique"
+    map_expand: "Agrandir la carte"
+    map_credit_prefix: "Fond de carte :"
+    favorites_title: "Mes pays favoris"
+    favorites_empty: "Ajoutez des pays en favoris (★) sur la carte pour les retrouver ici."
 
 article_list_by_keyword:
     eyebrow: "Mot-clé"
@@ -70,6 +74,7 @@ country_index:
     title: "Actualité par pays"
     eyebrow: "L'actualité par pays"
     empty: "Aucun pays actif pour le moment."
+    add_favorite: "Ajouter %country% aux favoris"
 
 country_show:
     filtered_by: "Filtré par le mot-clé « %keyword% »."

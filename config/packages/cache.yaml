@@ -20,3 +20,12 @@ framework:
             # une page déjà traitée récemment. Pool dédié pour purger/observer indépendamment du
             # reste du cache applicatif.
             cache.crawler: null
+
+            # Ce que le cache HTTP plein-page (§7.2b, `PublicPageCacheSubscriber`) ne peut pas
+            # couvrir : les suggestions de recherche, qui varient par requête utilisateur
+            # (`SearchController::suggest()`). `tags: true` pour invalider par type de donnée
+            # (`articles`) depuis `PublicationCacheInvalidator`, aux mêmes points que le cache
+            # plein-page.
+            cache.page_data:
+                adapter: cache.adapter.filesystem
+                tags: true

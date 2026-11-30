@@ -170,6 +170,24 @@ class ArticleRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
+    /**
+     * Articles publiés dans la langue demandée dont la date de publication tombe dans le jour
+     * calendaire courant — alimente le bloc "Actu du jour" de l'accueil (`ArticleController::home()`),
+     * qui ne pagine pas : un jour de publication n'a pas de "pages" (prompt de conception, refonte
+     * accueil §7.1).
+     *
+     * @return list<Article>
+     */
+    public function publishedToday(Language $language, int $limit = 16): array
+    {
+        $today = new \DateTimeImmutable('today');
+
+        return $this->betweenDates($this->publishedQueryBuilder($language), $today, $today->modify('+1 day'))
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function byFeed(QueryBuilder $queryBuilder, Feed $feed): QueryBuilder
     {
         return $queryBuilder
@@ -384,60 +402,6 @@ class ArticleRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
-    }
-
-    /**
-     * Pays actifs mis en avant sur l'accueil (mosaïque "actualité par pays", prompt de conception
-     * parcours 1.A), chacun accompagné de son article publié le plus récent dans la langue
-     * courante. Un pays actif sans article récent dans cette langue n'apparaît simplement pas —
-     * une mosaïque plus courte vaut mieux qu'une case vide. Deux passes : une requête agrégée
-     * détermine les $limit pays les plus récemment alimentés (évite une requête par pays actif,
-     * potentiellement plusieurs dizaines — voir `countries.yaml`), puis une requête par pays
-     * retenu (ce nombre-là borné et faible) va chercher son article représentatif.
-     *
-     * @return list<array{country: Country, article: Article}>
-     */
-    public function findCountryHighlights(Language $language, int $limit = 6): array
-    {
-        $countryIds = array_map(
-            static fn (array $row): int => (int) $row['countryId'],
-            $this->createQueryBuilder('a')
-                ->select('c.id AS countryId', 'MAX(a.publicationDate) AS maxDate')
-                ->join('a.countries', 'c')
-                ->andWhere('a.publish = true')
-                ->andWhere('a.language = :language')
-                ->andWhere('c.active = true')
-                ->setParameter('language', $language)
-                ->groupBy('c.id')
-                ->orderBy('maxDate', 'DESC')
-                ->setMaxResults($limit)
-                ->getQuery()
-                ->getArrayResult(),
-        );
-
-        if ([] === $countryIds) {
-            return [];
-        }
-
-        $countryRepository = $this->getEntityManager()->getRepository(Country::class);
-        $highlights = [];
-        foreach ($countryIds as $countryId) {
-            $country = $countryRepository->find($countryId);
-            if (null === $country) {
-                continue;
-            }
-
-            $article = $this->byCountry($this->publishedQueryBuilder($language), $country)
-                ->setMaxResults(1)
-                ->getQuery()
-                ->getOneOrNullResult();
-
-            if (null !== $article) {
-                $highlights[] = ['country' => $country, 'article' => $article];
-            }
-        }
-
-        return $highlights;
     }
 
     /**

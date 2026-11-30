@@ -8,6 +8,7 @@ use App\Crawler\Message\CrawlArticleMetaMessage;
 use App\Feed\Entity\Feed;
 use App\Feed\ValueObject\FeedIngestionResult;
 use App\Feed\ValueObject\FeedItem;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
@@ -39,6 +40,7 @@ final class FeedIngester
         private readonly EntityManagerInterface $entityManager,
         private readonly MessageBusInterface $messageBus,
         private readonly LoggerInterface $logger,
+        private readonly PublicationCacheInvalidator $cacheInvalidator,
         private readonly string $userAgent,
         private readonly float $requestTimeout,
     ) {
@@ -68,6 +70,7 @@ final class FeedIngester
             // sinon il attend que le crawl de repli comble les métadonnées manquantes (§9.4).
             if ($article->isComplete()) {
                 $article->setPublish(true);
+                $this->cacheInvalidator->invalidateArticle($article);
             }
 
             if (!$dryRun) {

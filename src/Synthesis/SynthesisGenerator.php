@@ -5,6 +5,7 @@ namespace App\Synthesis;
 use App\Article\Entity\Article;
 use App\Geography\Entity\Country;
 use App\Geography\Enum\Region;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use App\Shared\ValueObject\Language;
 use App\Synthesis\Entity\Synthesis;
 use App\Synthesis\Enum\Theme;
@@ -37,6 +38,7 @@ final class SynthesisGenerator
         private readonly SynthesisRepository $synthesisRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly LoggerInterface $logger,
+        private readonly PublicationCacheInvalidator $cacheInvalidator,
         private readonly bool $autoPublish,
     ) {
     }
@@ -136,6 +138,7 @@ final class SynthesisGenerator
 
             if ($this->autoPublish) {
                 $synthesis->publishAutomatically();
+                $this->cacheInvalidator->invalidateSynthesis($synthesis);
                 $this->logger->info('Synthèse : publiée automatiquement (AUTO_PUBLISH=true).', ['scope' => $scopeLabel]);
             }
 

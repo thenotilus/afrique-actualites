@@ -15,10 +15,19 @@
     {% else %}
         <div class="country-grid">
             {% for country in countries %}
-                <a href="{{ path('app_country_show', {code: country.code}) }}">
-                    <span class="flag">{{ country.code|country_flag }}</span>
-                    <span>{{ app.request.locale == 'en' ? country.nameEn : country.nameFr }}</span>
-                </a>
+                {% set countryName = app.request.locale == 'en' ? country.nameEn : country.nameFr %}
+                <div class="country-grid__item">
+                    <a href="{{ path('app_country_show', {code: country.code}) }}">
+                        <span class="flag">{{ country.code|country_flag }}</span>
+                        <span>{{ countryName }}</span>
+                    </a>
+                    <button type="button"
+                            class="country-fav-toggle country-fav-toggle--inline"
+                            data-favorite-toggle
+                            data-country-code="{{ country.code }}"
+                            aria-pressed="false"
+                            aria-label="{{ 'country_index.add_favorite'|trans({'%country%': countryName}) }}">★</button>
+                </div>
             {% endfor %}
         </div>
     {% endif %}

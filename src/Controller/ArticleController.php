@@ -4,10 +4,12 @@ namespace App\Controller;
 
 use App\Article\Repository\ArticleRepository;
 use App\Feed\Repository\FeedRepository;
+use App\Geography\AfricaMapShapes;
+use App\Geography\Enum\Region;
+use App\Geography\Repository\CountryRepository;
 use App\Shared\Pagination\QueryPaginator;
 use App\Shared\ValueObject\Language;
 use App\Synthesis\Repository\SynthesisRepository;
-use App\Taxonomy\Enum\TaxonomyStatus;
 use App\Taxonomy\Repository\TaxonomyRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,34 +23,46 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class ArticleController extends AbstractController
 {
-    /** Nombre d'articles affichés sur l'accueil (hors article mis en avant). */
-    private const HOME_ARTICLES_PER_PAGE = 12;
+    /** Nombre d'articles de "l'actu du jour" affichés sur l'accueil (hors article mis en avant). */
+    private const HOME_ARTICLES_LIMIT = 14;
 
     public function __construct(
         private readonly ArticleRepository $articleRepository,
         private readonly QueryPaginator $paginator,
+        private readonly CountryRepository $countryRepository,
+        private readonly AfricaMapShapes $mapShapes,
     ) {
     }
 
     #[Route('/', name: 'app_home')]
-    public function home(Request $request, SynthesisRepository $synthesisRepository, TaxonomyRepository $taxonomyRepository): Response
+    public function home(Request $request, SynthesisRepository $synthesisRepository): Response
     {
         $language = Language::from($request->getLocale());
-        $queryBuilder = $this->articleRepository->publishedQueryBuilder($language);
-        $page = max(1, $request->query->getInt('page', 1));
+
+        // Un pays par code région, pour que le tri "favoris d'abord" côté client (carte +
+        // carrousel de synthèses) sache promouvoir une carte de synthèse régionale dès qu'un des
+        // pays favoris du visiteur en fait partie (refonte accueil §7.1).
+        $regionCountryCodes = [];
+        foreach (Region::cases() as $region) {
+            $regionCountryCodes[$region->value] = array_map(
+                static fn ($country) => $country->getCode(),
+                $this->countryRepository->findActiveByRegion($region),
+            );
+        }
+
+        $activeCountries = $this->countryRepository->findActive();
 
         return $this->render('public/home.html.twig', [
             'featuredArticle' => $this->articleRepository->findLatestSponsored($language),
-            'pagination' => $this->paginator->paginate($queryBuilder, $page, self::HOME_ARTICLES_PER_PAGE),
+            'todayArticles' => $this->articleRepository->publishedToday($language, self::HOME_ARTICLES_LIMIT),
             'latestSyntheses' => $synthesisRepository->findLatestPublished($language),
-            'countryHighlights' => $this->articleRepository->findCountryHighlights($language),
-            // Bandeau "mots-clés du moment" (prompt de conception parcours 1.A) : mêmes mots-clés
-            // validés les plus récemment détectés que la liste de rebond de la recherche
-            // (`SearchController`), faute d'un vrai calcul de tendance (hors périmètre, cf. son docblock).
-            'trendingKeywords' => $taxonomyRepository->findBy(
-                ['status' => TaxonomyStatus::VALIDATED, 'language' => $language],
-                ['validatedAt' => 'DESC'],
-                10,
+            'regionCountryCodes' => $regionCountryCodes,
+            'mapShapes' => $this->mapShapes->all(),
+            // Pour la carte : savoir en O(1), par code, quel pays actif colorer/rendre cliquable
+            // parmi les tracés de `AfricaMapShapes` (54 pays, la plupart hors périmètre actif).
+            'activeCountriesByCode' => array_combine(
+                array_map(static fn ($country) => $country->getCode(), $activeCountries),
+                $activeCountries,
             ),
         ]);
     }

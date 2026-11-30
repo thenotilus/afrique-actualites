@@ -389,29 +389,105 @@
 
         /* ══════════ Country grid ══════════ */
         .country-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
-        .country-grid a {
+        .country-grid__item {
             line-height: 1.4; font-size: 14px;
             background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-            padding: 12px 14px; color: var(--ink); display: flex; align-items: center; gap: 9px;
+            padding: 12px 14px; display: flex; align-items: center; gap: 9px;
         }
-        .country-grid a:hover { border-color: var(--green); background: var(--tag-bg); color: var(--ink); }
+        .country-grid__item:hover { border-color: var(--green); background: var(--tag-bg); }
+        .country-grid__item a { flex: 1; min-width: 0; color: var(--ink); display: flex; align-items: center; gap: 9px; }
         .country-grid .flag { font-size: 19px; }
 
-        /* ══════════ Mosaïque "actualité par pays" (accueil) ══════════ */
-        .country-highlight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-        .country-highlight {
+        /* Bouton favori (★) : grille /pays, page pays, marqueurs de la carte. */
+        .country-fav-toggle {
+            flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+            background: var(--paper); border: 1px solid var(--line-strong);
+            color: var(--muted-3); font-size: 13px; line-height: 1; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .country-fav-toggle:hover { border-color: var(--ocre); color: var(--ocre); }
+        .country-fav-toggle.is-favorite { background: var(--ocre); border-color: var(--ocre); color: var(--paper); }
+        .country-fav-toggle--inline { width: 24px; height: 24px; font-size: 12px; }
+
+        /* ══════════ Carte interactive + favoris (accueil, refonte §7.3/§7.4) ══════════ */
+        .country-synthesis-block { display: flex; flex-direction: column; gap: 20px; }
+        .country-synthesis-block__row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+        .country-synthesis-block__row .favorites-panel { flex: 0 0 280px; }
+        .country-synthesis-block__carousel { flex: 1 1 420px; min-width: 0; }
+
+        .world-map { position: relative; display: flex; flex-direction: column; gap: 10px; }
+        .world-map__canvas {
+            position: relative; width: 100%; aspect-ratio: 784.077 / 458.627;
+            background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .world-map__zoomable {
+            position: absolute; inset: 0; transform-origin: 0 0; transition: transform .4s ease;
+        }
+        .world-map__zoomable.is-zoomed { transform: scale(2) translate(-28.15%, -37.54%); }
+        .world-map__bg, .world-map__overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .world-map__shape path { fill: var(--line-strong); stroke: var(--surface); stroke-width: 0.6; transition: fill .15s ease; }
+        .world-map__shape.is-active { cursor: pointer; }
+        .world-map__shape.is-active path { fill: var(--green); }
+        .world-map__shape.is-active:hover path, .world-map__shape.is-active:focus-visible path { fill: var(--ocre); }
+        .world-map__shape.is-active.is-favorite path { fill: var(--ocre); }
+        .world-map__zoom {
+            position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0;
+            border-radius: 50%; background: var(--paper); border: 1px solid var(--line-strong);
+            color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .world-map__zoom:hover, .world-map__zoom[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+        .world-map__expand {
+            position: absolute; top: 12px; right: 54px; width: 32px; height: 32px; padding: 0;
+            border-radius: 50%; background: var(--paper); border: 1px solid var(--line-strong);
+            color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .world-map__expand:hover { border-color: var(--green); color: var(--green); }
+        .world-map__caption { font-size: 12px; color: var(--muted-3); text-align: center; margin: 0; }
+        .world-map__credit { font-size: 11px; color: var(--muted-3); text-align: center; margin: 0; }
+        .world-map__credit a { color: var(--muted-2); }
+
+        /* Infobulle au survol d'un pays — un seul nœud par carte, repositionné en JS. */
+        .world-map__tooltip {
+            position: absolute; z-index: 5; pointer-events: none;
+            background: var(--green-dark); color: var(--surface); white-space: nowrap;
+            font-size: 12px; font-weight: 500; padding: 4px 9px; border-radius: 2px;
+        }
+        .world-map__tooltip[hidden] { display: none; }
+
+        /* Agrandissement en modale : déplace le même nœud `.world-map` dans cette <dialog> (voir
+           le script `world-map-expand` plus bas) plutôt que d'en dupliquer le balisage. */
+        .world-map-dialog {
+            position: fixed; margin: auto; padding: 44px 20px 20px;
+            width: min(92vw, 960px); max-width: 92vw; max-height: 90vh;
+            border: 0; border-radius: var(--radius-lg); background: var(--paper);
+            box-shadow: 0 16px 48px rgba(23, 26, 23, .28);
+        }
+        .world-map-dialog::backdrop { background: rgba(20, 53, 38, .55); }
+        .world-map-dialog__close {
+            position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0;
+            border-radius: 50%; background: var(--surface); border: 1px solid var(--line-strong);
+            color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1;
+        }
+        .world-map-dialog__close:hover { border-color: var(--ocre); color: var(--ocre); }
+
+        .favorites-panel {
             background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-            padding: 16px; display: flex; flex-direction: column; gap: 10px; color: var(--ink);
+            padding: 16px; display: flex; flex-direction: column; gap: 10px;
         }
-        .country-highlight:hover { border-color: var(--green); color: var(--ink); }
-        .country-highlight__head { display: flex; align-items: center; gap: 8px; }
-        .country-highlight__head .flag { font-size: 20px; }
-        .country-highlight__head .name { font-family: var(--serif); font-weight: 600; font-size: 15px; }
-        .country-highlight__title {
-            font-size: 14px; line-height: 1.4;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        .favorites-panel__title { font-family: var(--serif); font-weight: 600; font-size: 15px; }
+        .favorites-panel .empty-state { padding: 12px; font-size: 13px; }
+        .favorites-panel__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+        .favorites-panel__chip {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: var(--tag-bg); color: var(--tag-ink); border: 0; border-radius: 999px;
+            padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer;
         }
-        .country-highlight:hover .country-highlight__title { color: var(--ocre); }
+        .favorites-panel__chip:hover { background: #E1EBE4; }
+
+        @media (max-width: 900px) {
+            .country-synthesis-block__row .favorites-panel { flex: 1 1 100%; }
+        }
 
         /* ══════════ Carrousel ══════════ */
         .carousel { position: relative; display: flex; align-items: center; gap: 10px; }
@@ -902,6 +978,47 @@
     </footer>
 
     <script>
+        {# Favoris pays (refonte accueil §6.3, §7.4) : persistés en localStorage côté visiteur,
+           jamais transmis au serveur — voir carte/favoris de l'accueil, grille /pays et /pays/{code}. #}
+        window.AfriqueFavorites = (function () {
+            var STORAGE_KEY = 'afrique-actualites:favorite-countries';
+
+            function read() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : [];
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            function write(codes) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(codes));
+                } catch (e) {
+                    // localStorage indisponible (navigation privée, quota) — les favoris ne persisteront
+                    // simplement pas, le reste de l'UI doit continuer à fonctionner sans.
+                }
+                document.dispatchEvent(new CustomEvent('favorites:changed', { detail: { codes: codes } }));
+            }
+
+            return {
+                isFavorite: function (code) { return read().indexOf(code) !== -1; },
+                list: function () { return read(); },
+                toggle: function (code) {
+                    var codes = read();
+                    var index = codes.indexOf(code);
+                    if (index === -1) { codes.push(code); } else { codes.splice(index, 1); }
+                    write(codes);
+
+                    return index === -1;
+                },
+                onChange: function (callback) {
+                    document.addEventListener('favorites:changed', function (e) { callback(e.detail.codes); });
+                },
+            };
+        })();
+
         (function () {
             var header = document.querySelector('.site-header');
             var drawer = document.getElementById('mobile-drawer');
@@ -1032,6 +1149,146 @@
                 }
                 if (prev) prev.addEventListener('click', function () { scrollByItem(-1); });
                 if (next) next.addEventListener('click', function () { scrollByItem(1); });
+            });
+
+            // Favoris pays (refonte accueil §7.1, §7.3, §7.4) : togglé depuis la carte, la grille
+            // /pays et la page /pays/{code} ; repeint la carte, le panneau "Mes pays favoris" et
+            // re-trie le carrousel de synthèses — tout cela uniquement côté client, voir
+            // `window.AfriqueFavorites` plus haut dans ce même bloc <script>.
+            function paintFavoriteButtons() {
+                document.querySelectorAll('[data-favorite-toggle]').forEach(function (button) {
+                    var code = button.getAttribute('data-country-code');
+                    var active = window.AfriqueFavorites.isFavorite(code);
+                    button.setAttribute('aria-pressed', String(active));
+                    button.classList.toggle('is-favorite', active);
+                });
+            }
+
+            // La carte n'a pas son propre bouton favori (togglé depuis la grille /pays ou la page
+            // /pays/{code} à la place) : elle se contente de refléter l'état, d'où une fonction
+            // dédiée plutôt qu'une dépendance à un bouton présent sur la même page que la carte.
+            function paintMapHighlights() {
+                document.querySelectorAll('[data-country-shape]').forEach(function (shape) {
+                    var code = shape.getAttribute('data-country-code');
+                    shape.classList.toggle('is-favorite', window.AfriqueFavorites.isFavorite(code));
+                });
+            }
+
+            function paintFavoritesPanel() {
+                var panel = document.querySelector('[data-favorites-panel]');
+                if (!panel) { return; }
+                var codes = window.AfriqueFavorites.list();
+                var empty = panel.querySelector('[data-favorites-empty]');
+                var chips = panel.querySelector('[data-favorites-chips]');
+                if (empty) { empty.hidden = codes.length > 0; }
+                if (!chips) { return; }
+                chips.hidden = codes.length === 0;
+                chips.innerHTML = '';
+                codes.forEach(function (code) {
+                    var shape = document.querySelector('[data-country-shape][data-country-code="' + code + '"]');
+                    var name = shape ? shape.getAttribute('data-country-name') : code;
+                    var chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'favorites-panel__chip';
+                    chip.textContent = '★ ' + name;
+                    chip.addEventListener('click', function () { window.AfriqueFavorites.toggle(code); });
+                    chips.appendChild(chip);
+                });
+            }
+
+            function sortSynthesesByFavorite() {
+                var track = document.querySelector('.country-synthesis-block [data-carousel-track]');
+                if (!track) { return; }
+                var favorites = window.AfriqueFavorites.list();
+                function isFavoriteCard(card) {
+                    if (!card) { return false; }
+                    var country = card.getAttribute('data-scope-country');
+                    if (country) { return favorites.indexOf(country) !== -1; }
+                    var region = (card.getAttribute('data-region-countries') || '').split(',');
+
+                    return region.some(function (code) { return favorites.indexOf(code) !== -1; });
+                }
+                Array.prototype.slice.call(track.children)
+                    .sort(function (a, b) {
+                        var scoped = '[data-scope-country],[data-scope-region]';
+
+                        return (isFavoriteCard(b.querySelector(scoped)) ? 1 : 0) - (isFavoriteCard(a.querySelector(scoped)) ? 1 : 0);
+                    })
+                    .forEach(function (card) { track.appendChild(card); });
+            }
+
+            if (window.AfriqueFavorites) {
+                document.addEventListener('click', function (e) {
+                    var button = e.target.closest('[data-favorite-toggle]');
+                    if (button) { window.AfriqueFavorites.toggle(button.getAttribute('data-country-code')); }
+                });
+                window.AfriqueFavorites.onChange(function () {
+                    paintFavoriteButtons();
+                    paintMapHighlights();
+                    paintFavoritesPanel();
+                    sortSynthesesByFavorite();
+                });
+                paintFavoriteButtons();
+                paintMapHighlights();
+                paintFavoritesPanel();
+                sortSynthesesByFavorite();
+            }
+
+            // Zoom sur la carte ([data-world-map-zoom]) : simple bascule de classe CSS (transform
+            // scale + translate pré-calculée pour cadrer l'Afrique), pas d'API fullscreen.
+            document.querySelectorAll('[data-world-map-zoom]').forEach(function (button) {
+                var canvas = button.closest('[data-world-map]').querySelector('[data-world-map-canvas]');
+                button.addEventListener('click', function () {
+                    var zoomed = canvas.classList.toggle('is-zoomed');
+                    button.setAttribute('aria-pressed', String(zoomed));
+                });
+            });
+
+            // Infobulle au survol d'un pays : un seul nœud par carte ([data-world-map-tooltip]),
+            // repositionné en JS plutôt qu'un <title> SVG (bulle native du navigateur, non stylée
+            // et doublerait celle-ci) — le nom accessible du lien reste porté par son aria-label.
+            document.querySelectorAll('[data-world-map]').forEach(function (map) {
+                var tooltip = map.querySelector('[data-world-map-tooltip]');
+                if (!tooltip) { return; }
+                var canvas = map.querySelector('.world-map__canvas');
+                map.addEventListener('mousemove', function (e) {
+                    var shape = e.target.closest('[data-country-shape]');
+                    if (!shape) { tooltip.hidden = true; return; }
+                    var rect = canvas.getBoundingClientRect();
+                    tooltip.textContent = shape.getAttribute('data-country-name');
+                    tooltip.style.left = (e.clientX - rect.left + 14) + 'px';
+                    tooltip.style.top = (e.clientY - rect.top + 14) + 'px';
+                    tooltip.hidden = false;
+                });
+                map.addEventListener('mouseleave', function () { tooltip.hidden = true; });
+            });
+
+            // Agrandissement en modale ([data-world-map-expand]) : déplace le nœud `.world-map`
+            // réel (jamais une copie, pour ne pas dupliquer ~15 ko de tracés ni les instances de
+            // favoris/zoom/infobulle déjà câblées dessus) dans la <dialog>, puis le replace à sa
+            // position d'origine à la fermeture (bouton, backdrop ou touche Échap — toutes
+            // déclenchent l'évènement natif `close` de <dialog>, un seul point de restauration).
+            document.querySelectorAll('[data-world-map-expand]').forEach(function (button) {
+                var map = button.closest('[data-world-map]');
+                var dialog = map.nextElementSibling;
+                if (!dialog || !dialog.matches('[data-world-map-dialog]')) { return; }
+                var closeButton = dialog.querySelector('[data-world-map-dialog-close]');
+                var placeholder = document.createComment('world-map-placeholder');
+                map.after(placeholder);
+
+                button.addEventListener('click', function () {
+                    dialog.insertBefore(map, closeButton.nextSibling);
+                    dialog.showModal();
+                });
+                if (closeButton) { closeButton.addEventListener('click', function () { dialog.close(); }); }
+                dialog.addEventListener('click', function (e) {
+                    if (e.target === dialog) { dialog.close(); }
+                });
+                dialog.addEventListener('close', function () {
+                    placeholder.after(map);
+                    placeholder.remove();
+                    map.after(placeholder);
+                });
             });
 
             // Sélecteurs de navigation ([data-navigate-select]) : chaque <option> porte l'URL cible.

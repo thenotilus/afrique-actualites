@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use App\Shared\Cache\PublicationCacheInvalidator;
 use App\Shared\ValueObject\Language;
 use App\Synthesis\Entity\Synthesis;
 use App\Synthesis\Enum\SynthesisStatus;
@@ -38,6 +39,7 @@ class SynthesisCrudController extends AbstractCrudController
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly Security $security,
+        private readonly PublicationCacheInvalidator $cacheInvalidator,
     ) {
     }
 
@@ -142,6 +144,7 @@ class SynthesisCrudController extends AbstractCrudController
         $synthesis = $this->findSynthesisOrFail($entityId);
         $synthesis->publish($this->getAdminUser());
         $this->entityManager->flush();
+        $this->cacheInvalidator->invalidateSynthesis($synthesis);
 
         $this->addFlash('success', sprintf('La synthèse « %s » a été publiée.', $synthesis->getTitle()));
 

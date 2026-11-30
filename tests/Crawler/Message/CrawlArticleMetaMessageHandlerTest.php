@@ -11,6 +11,7 @@ use App\Crawler\Message\CrawlArticleMetaMessageHandler;
 use App\Crawler\OpenGraphMetaExtractor;
 use App\Crawler\RobotsTxtChecker;
 use App\Feed\Entity\Feed;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use App\Shared\ValueObject\Language;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -235,6 +236,7 @@ final class CrawlArticleMetaMessageHandlerTest extends KernelTestCase
             $this->entityManager,
             $messageBus,
             new NullLogger(),
+            self::getContainer()->get(PublicationCacheInvalidator::class),
             $batchSize,
         );
     }

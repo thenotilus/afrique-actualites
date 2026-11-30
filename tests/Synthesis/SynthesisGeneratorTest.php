@@ -9,6 +9,7 @@ use App\Feed\Entity\Feed;
 use App\Geography\Entity\Country;
 use App\Geography\Enum\Region;
 use App\Geography\Repository\CountryRepository;
+use App\Shared\Cache\PublicationCacheInvalidator;
 use App\Shared\ValueObject\Language;
 use App\Synthesis\ArticleClusterer;
 use App\Synthesis\ClusterSummarizer;
@@ -153,6 +154,7 @@ final class SynthesisGeneratorTest extends KernelTestCase
             $this->synthesisRepository,
             $this->entityManager,
             $logger,
+            $container->get(PublicationCacheInvalidator::class),
             $autoPublish,
         );
     }
