@@ -6,7 +6,8 @@
     Variable optionnelle `variant` : 'full' (défaut) ou 'compact'.
 #}
 {% set variant = variant|default('full') %}
-{% set contact_email = 'contact@afrique-actualites.com' %}
+{#{% set contact_email = 'contact@afrique-actualites.com' %}#}
+{% set contact_email = 'afkrnews@gmail.com' %}
 {% if variant == 'compact' %}
     <section class="newsletter newsletter--compact">
         <div class="newsletter__title">{{ 'contact_block.headline'|trans }}</div>
