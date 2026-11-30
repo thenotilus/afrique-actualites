@@ -23,6 +23,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  */
 #[ORM\Entity(repositoryClass: TaxonomyRepository::class)]
 #[ORM\Table(name: 'sf_taxonomy')]
+#[ORM\UniqueConstraint(name: 'uniq_taxonomy_label_language', columns: ['label', 'language'])]
 #[UniqueEntity(fields: ['label', 'language'], message: 'Cette taxonomie existe déjà dans cette langue.')]
 class Taxonomy
 {

@@ -98,23 +98,30 @@ final class ClassificationService
         $tokenWeightsByArticleId = array_map(static fn (array $entry) => $entry['tokens'], $entries);
         $scores = $this->scorer->score($tokenWeightsByArticleId);
 
+        // Un token présent dans la quasi-totalité du lot reste probablement un mot commun ayant
+        // échappé au filtrage de mots vides, plutôt qu'un sujet d'actualité (§4.3 L6).
+        $eligibleScores = array_filter(
+            $scores,
+            fn (ScoredToken $scoredToken): bool => $scoredToken->documentFrequency >= $this->minDocumentFrequency
+                && ($scoredToken->documentFrequency / $batchSize) <= $this->maxDocumentFrequencyRatio,
+        );
+
+        // Une seule requête pour tout le lot plutôt qu'un aller-retour en base par token : c'est
+        // ce qui, à chaque exécution de `app:classification:run` (toutes les 5 minutes), saturait
+        // le CPU du cron sur une table `sf_taxonomy` dépourvue d'index (label, language).
+        $existingTaxonomies = $this->taxonomyRepository->findByLabelsAndLanguage(
+            array_map(static fn (ScoredToken $scoredToken): string => $scoredToken->token, $eligibleScores),
+            $language,
+        );
+
         $created = 0;
         $reinforced = 0;
 
         /** @var array<string, Taxonomy> $eligibleTaxonomies Taxonomies retenues, indexées par token */
         $eligibleTaxonomies = [];
 
-        foreach ($scores as $scoredToken) {
-            if ($scoredToken->documentFrequency < $this->minDocumentFrequency) {
-                continue;
-            }
-            // Un token présent dans la quasi-totalité du lot reste probablement un mot commun
-            // ayant échappé au filtrage de mots vides, plutôt qu'un sujet d'actualité (§4.3 L6).
-            if (($scoredToken->documentFrequency / $batchSize) > $this->maxDocumentFrequencyRatio) {
-                continue;
-            }
-
-            $taxonomy = $this->taxonomyRepository->findOneByLabelAndLanguage($scoredToken->token, $language);
+        foreach ($eligibleScores as $scoredToken) {
+            $taxonomy = $existingTaxonomies[$scoredToken->token] ?? null;
             if (null === $taxonomy) {
                 // Les taxonomies détectées sont validées par défaut (décision produit) : elles
                 // deviennent immédiatement des mots-clés utilisables, sans passer par l'écran de

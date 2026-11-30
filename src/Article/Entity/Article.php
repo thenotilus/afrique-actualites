@@ -19,6 +19,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\Entity(repositoryClass: ArticleRepository::class)]
 #[ORM\Table(name: 'sf_article')]
 #[ORM\Index(name: 'idx_article_publish_language_pubdate', columns: ['publish', 'language', 'publication_date'])]
+#[ORM\Index(name: 'idx_article_created_at', columns: ['created_at'])]
 #[UniqueEntity('urlHash', message: 'Cet article est déjà enregistré.')]
 class Article
 {

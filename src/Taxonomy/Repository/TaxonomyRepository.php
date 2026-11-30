@@ -25,6 +25,38 @@ class TaxonomyRepository extends ServiceEntityRepository
     }
 
     /**
+     * Taxonomies déjà existantes parmi les libellés fournis, pour une langue donnée — en une
+     * seule requête plutôt qu'un {@see findOneByLabelAndLanguage()} par token du lot (voir
+     * `ClassificationService::classifyLanguageBatch()`, appelé à chaque exécution de
+     * `app:classification:run`, toutes les 5 minutes).
+     *
+     * @param list<string> $labels
+     *
+     * @return array<string, Taxonomy> Taxonomie trouvée, indexée par libellé
+     */
+    public function findByLabelsAndLanguage(array $labels, Language $language): array
+    {
+        if ([] === $labels) {
+            return [];
+        }
+
+        $taxonomies = $this->createQueryBuilder('t')
+            ->andWhere('t.label IN (:labels)')
+            ->andWhere('t.language = :language')
+            ->setParameter('labels', $labels)
+            ->setParameter('language', $language)
+            ->getQuery()
+            ->getResult();
+
+        $byLabel = [];
+        foreach ($taxonomies as $taxonomy) {
+            $byLabel[$taxonomy->getLabel()] = $taxonomy;
+        }
+
+        return $byLabel;
+    }
+
+    /**
      * File d'attente des suggestions en attente de validation par un administrateur (§4.4).
      *
      * @return list<Taxonomy>

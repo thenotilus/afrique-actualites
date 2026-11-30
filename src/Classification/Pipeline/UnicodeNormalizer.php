@@ -13,6 +13,11 @@ final class UnicodeNormalizer implements NormalizerInterface
     {
         $text = mb_strtolower(trim($text));
 
+        // "œ"/"æ" n'ont pas de décomposition Unicode (contrairement à "é") : NFKD les laisse
+        // intacts, si bien que "cœur" et "coeur" produisaient deux tokens — donc deux taxonomies
+        // — distincts pour le même mot (§10.1.2).
+        $text = strtr($text, ['œ' => 'oe', 'æ' => 'ae']);
+
         // Décompose "é" en "e" + accent combinant, puis supprime les marques combinantes
         // (catégorie Unicode Mn). Fonctionne pour tout alphabet latin étendu, contrairement à la
         // table de correspondance Latin-1 codée en dur de l'ancienne application.

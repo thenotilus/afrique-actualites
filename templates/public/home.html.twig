@@ -26,27 +26,28 @@
         </div>
     </section>
 
-    {% if featuredArticle %}
-        <article class="hero-feature">
-            <a class="hero-feature__media" href="{{ path('app_article_show', {id: featuredArticle.id, slug: featuredArticle.title|slugify}) }}" aria-hidden="true" tabindex="-1">
-                {% if featuredArticle.image %}<img src="{{ featuredArticle.image }}" alt="">{% endif %}
-                <span class="badge badge-sponsored hero-feature__badge">{{ 'article_list.sponsored'|trans }}</span>
-            </a>
-            <div class="hero-feature__body">
-                <div class="article-card__meta">{{ m.article_meta(featuredArticle) }}</div>
-                <h2 class="hero-feature__title"><a href="{{ path('app_article_show', {id: featuredArticle.id, slug: featuredArticle.title|slugify}) }}">{{ featuredArticle.title }}</a></h2>
-                {% if featuredArticle.description %}
-                    <p class="hero-feature__excerpt">{{ featuredArticle.description }}</p>
-                {% endif %}
-                {{ m.keyword_tags(featuredArticle.keywords) }}
-            </div>
-        </article>
-    {% endif %}
+
 
     <section class="section">
         <div class="section-head">
             <span class="section-title">{{ 'home.today_title'|trans }}</span>
         </div>
+        {% if featuredArticle %}
+            <article class="hero-feature">
+                <a class="hero-feature__media" href="{{ path('app_article_show', {id: featuredArticle.id, slug: featuredArticle.title|slugify}) }}" aria-hidden="true" tabindex="-1">
+                    {% if featuredArticle.image %}<img src="{{ featuredArticle.image }}" alt="">{% endif %}
+                    <span class="badge badge-sponsored hero-feature__badge">{{ 'article_list.sponsored'|trans }}</span>
+                </a>
+                <div class="hero-feature__body">
+                    <div class="article-card__meta">{{ m.article_meta(featuredArticle) }}</div>
+                    <h2 class="hero-feature__title"><a href="{{ path('app_article_show', {id: featuredArticle.id, slug: featuredArticle.title|slugify}) }}">{{ featuredArticle.title }}</a></h2>
+                    {% if featuredArticle.description %}
+                        <p class="hero-feature__excerpt">{{ featuredArticle.description }}</p>
+                    {% endif %}
+                    {{ m.keyword_tags(featuredArticle.keywords) }}
+                </div>
+            </article>
+        {% endif %}
         {% if todayArticles|length == 0 %}
             <p class="empty-state">{{ 'article_list.empty'|trans }}</p>
         {% else %}

@@ -24,6 +24,8 @@ final class UnicodeNormalizerTest extends TestCase
         yield 'collapses repeated whitespace' => ["Mali,   Niger\net Tchad", 'mali niger et tchad'];
         yield 'preserves digits' => ['Sommet du G20 en 2026', 'sommet du g20 en 2026'];
         yield 'empty string stays empty' => ['', ''];
+        yield 'folds the œ ligature like NFKD never does' => ['Chagrin de cœur', 'chagrin de coeur'];
+        yield 'folds the æ ligature like NFKD never does' => ['Classés ex æquo', 'classes ex aequo'];
     }
 
     #[DataProvider('textProvider')]
